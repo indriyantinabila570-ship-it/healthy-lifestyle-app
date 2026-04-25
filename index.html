@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>Vitalis | Healthy Lifestyle Tracker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --text-light: #475569;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --accent: #f59e0b;
+      --danger: #ef4444;
+      --border: #e2e8f0;
+      --shadow: 0 8px 20px rgba(0,0,0,0.05);
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --text-light: #cbd5e1;
+      --border: #334155;
+      --shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 12px 40px;
+      transition: background 0.2s, color 0.2s;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* header & dark mode - responsif */
+    .header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    
+    .title h1 {
+      font-size: 1.6rem;
+      background: linear-gradient(135deg, #10b981, #34d399);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    
+    .title p {
+      font-size: 0.75rem;
+      color: var(--text-light);
+    }
+    
+    .dark-toggle {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 60px;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    /* dashboard grid - pastikan 1 kolom di hp */
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    /* tablet & desktop */
+    @media (min-width: 768px) {
+      .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      transition: 0.2s;
+      border: 1px solid var(--border);
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    .card h2 {
+      font-size: 1.3rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-left: 5px solid var(--primary);
+      padding-left: 12px;
+    }
+
+    /* timer styles - responsif */
+    .timer-display {
+      font-size: 2.2rem;
+      font-weight: 800;
+      text-align: center;
+      font-family: monospace;
+      background: var(--bg);
+      padding: 14px;
+      border-radius: 50px;
+      margin: 12px 0;
+      word-break: break-word;
+    }
+    
+    @media (min-width: 480px) {
+      .timer-display {
+        font-size: 3rem;
+      }
+    }
+
+    .timer-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 14px 0;
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      padding: 10px 18px;
+      border-radius: 60px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.1s;
+      background: var(--border);
+      color: var(--text);
+      font-size: 0.85rem;
+      flex: 1;
+      min-width: 80px;
+      text-align: center;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .btn-accent {
+      background: var(--accent);
+      color: white;
+    }
+    
+    .workout-select {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .workout-type {
+      background: var(--border);
+      padding: 6px 14px;
+      border-radius: 40px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+    
+    .workout-type.active {
+      background: var(--primary);
+      color: white;
+    }
+    
+    input, select {
+      padding: 10px 14px;
+      border-radius: 60px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      width: 100%;
+      font-size: 0.85rem;
+    }
+    
+    .history-item {
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 20px;
+      margin: 8px 0;
+      font-size: 0.75rem;
+      word-break: break-word;
+    }
+    
+    .habit-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 0;
+      padding: 10px 12px;
+      background: var(--bg);
+      border-radius: 28px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    
+    .progress-bar {
+      background: var(--border);
+      border-radius: 20px;
+      height: 10px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    
+    .progress-fill {
+      background: var(--primary);
+      width: 0%;
+      height: 100%;
+    }
+    
+    .streak-box {
+      text-align: center;
+      background: var(--primary);
+      color: white;
+      padding: 12px;
+      border-radius: 28px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+    
+    /* schedule grid - dipastikan 7 kolom rapi di hp */
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin: 12px 0;
+    }
+    
+    .schedule-day {
+      background: var(--bg);
+      text-align: center;
+      padding: 8px 2px;
+      border-radius: 16px;
+      font-size: 0.65rem;
+      cursor: pointer;
+      word-break: break-word;
+    }
+    
+    .schedule-day small {
+      font-size: 0.6rem;
+      display: block;
+    }
+    
+    @media (min-width: 480px) {
+      .schedule-day {
+        font-size: 0.75rem;
+        padding: 8px 4px;
+      }
+      .schedule-day small {
+        font-size: 0.7rem;
+      }
+    }
+    
+    /* target & statistik */
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0;
+      font-size: 0.85rem;
+    }
+    
+    .target-input-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+    
+    .target-input-group input {
+      width: 80px;
+      flex-shrink: 0;
+    }
+    
+    /* tips card */
+    .tips-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    
+    .tips-buttons .btn {
+      flex: 1;
+    }
+    
+    /* profile */
+    #userName {
+      max-width: 250px;
+    }
+    
+    /* utility */
+    .w-100 {
+      width: 100%;
+    }
+    
+    .mt-2 {
+      margin-top: 8px;
+    }
+    
+    /* scroll halus */
+    .task-list, .recent-scroll {
+      max-height: 200px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="header-flex">
+    <div class="title">
+      <h1>💪 Vitalis</h1>
+      <p>Track olahraga · habit sehat · progress konsisten</p>
+    </div>
+    <button class="dark-toggle" id="darkModeToggle">🌙 Dark Mode</button>
+  </div>
+
+  <div class="dashboard">
+    <!-- WORKOUT TRACKER + TIMER -->
+    <div class="card">
+      <h2>🏃‍♂️ Workout Tracker</h2>
+      <div class="workout-select" id="workoutTypeSelect">
+        <span data-workout="Lari" class="workout-type active">🏃 Lari</span>
+        <span data-workout="Push Up" class="workout-type">💪 Push Up</span>
+        <span data-workout="Sit Up" class="workout-type">🦵 Sit Up</span>
+        <span data-workout="Bersepeda" class="workout-type">🚴 Bersepeda</span>
+        <span data-workout="Skipping" class="workout-type">⭐ Skipping</span>
+      </div>
+      <div class="timer-display" id="timerDisplay">00:00:00</div>
+      <div class="timer-buttons">
+        <button class="btn btn-primary" id="timerStart">▶ Start</button>
+        <button class="btn" id="timerPause">⏸ Pause</button>
+        <button class="btn" id="timerReset">🔄 Reset</button>
+      </div>
+      <div style="margin: 12px 0;">
+        <label>📏 Jarak (km) - opsional</label>
+        <input type="number" id="workoutDistance" step="0.1" placeholder="0.0 km" value="0">
+        <div style="font-size:0.75rem; margin-top:5px;">🔥 Estimasi kalori: <span id="calorieEstimate">0</span> kcal</div>
+      </div>
+      <button class="btn btn-primary w-100" id="saveWorkoutBtn" style="margin: 8px 0;">💾 Simpan Workout + Durasi</button>
+      <div id="recentWorkouts" style="max-height: 200px; overflow-y: auto; margin-top: 8px;"></div>
+    </div>
+
+    <!-- JADWAL OLAHRAGA MINGGUAN -->
+    <div class="card">
+      <h2>📅 Jadwal Olahraga</h2>
+      <div class="schedule-grid" id="weeklyScheduleGrid"></div>
+      <div style="margin-top: 12px;">
+        <select id="scheduleWorkoutSelect" style="width:100%">
+          <option value="Lari">🏃 Lari</option>
+          <option value="Push Up">💪 Push Up</option>
+          <option value="Yoga">🧘 Yoga</option>
+          <option value="Bersepeda">🚴 Bersepeda</option>
+          <option value="Rest">😴 Istirahat</option>
+        </select>
+        <button id="setScheduleBtn" class="btn btn-primary w-100 mt-2">Set jadwal hari ini</button>
+      </div>
+      <div id="scheduleHint" style="font-size:0.7rem; margin-top: 10px; color: var(--text-light);"></div>
+    </div>
+
+    <!-- HABIT TRACKER -->
+    <div class="card">
+      <h2>✅ Habit Sehat</h2>
+      <div id="habitList"></div>
+      <div class="progress-section" style="margin-top: 12px;">
+        <div style="font-size:0.8rem;">📊 Habit sukses hari ini: <span id="habitSuccessCount">0</span>/<span id="totalHabits">3</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="habitProgressFill"></div></div>
+      </div>
+      <div class="streak-box" id="streakBox">🔥 Streak: 0 hari konsisten</div>
+    </div>
+
+    <!-- STATISTIK & TARGET -->
+    <div class="card">
+      <h2>📈 Progress & Target</h2>
+      <div class="stat-row"><strong>Total workout minggu ini:</strong> <span id="weeklyWorkoutCount">0</span> sesi</div>
+      <div class="stat-row"><strong>Total durasi minggu ini:</strong> <span id="weeklyDurationMin">0</span> menit</div>
+      <div class="stat-row"><strong>Total kalori terbakar:</strong> <span id="totalCalories">0</span> kcal</div>
+      <div class="target-input-group">
+        <label>🎯 Target olahraga per minggu:</label>
+        <input type="number" id="targetSessions" value="3" min="1" max="10">
+        <button id="setTargetBtn" class="btn" style="flex:1">Set</button>
+      </div>
+      <div id="targetStatus" style="font-size:0.75rem; margin-top:6px;"></div>
+      <div style="margin-top: 12px; background: var(--bg); border-radius: 24px; padding:10px; font-size:0.85rem;">
+        🏆 <strong>Challenge 7 hari aktif:</strong> <span id="challengeProgress">0/7</span> workout days
+      </div>
+    </div>
+  </div>
+
+  <!-- TIPS KESEHATAN -->
+  <div class="card" style="margin-top: 20px;">
+    <h2>🥗 Tips Hidup Sehat</h2>
+    <div id="healthTip" style="padding: 8px 0;">"Minum air putih 8 gelas per hari membantu metabolisme"</div>
+    <div class="tips-buttons">
+      <button id="refreshTipBtn" class="btn">🔄 Ganti Tips</button>
+      <button id="fakeReminderBtn" class="btn btn-accent">⏰ Reminder</button>
+    </div>
+  </div>
+
+  <!-- PROFILE USER -->
+  <div class="card" style="margin-top: 20px;">
+    <h2>👤 Profil Saya</h2>
+    <input type="text" id="userName" placeholder="Nama kamu" value="Athlete" style="max-width:100%;">
+    <div style="margin-top: 10px; font-size:0.75rem; color: var(--text-light);">✨ Terus jaga konsistensi, tubuh sehat masa depan cerah</div>
+  </div>
+</div>
+
+<script>
+  // ---------- DATA STORAGE ----------
+  let workouts = [];
+  let habits = {
+    "Minum Air 8 gelas": false,
+    "Tidur 7-8 jam": false,
+    "Makan sayur & buah": false
+  };
+  let weeklySchedule = {};
+  let streak = 0;
+  let lastWorkoutDate = null;
+  let targetSessionsPerWeek = 3;
+  let currentWorkoutType = "Lari";
+  
+  let timerInterval = null;
+  let timerSeconds = 0;
+  let isRunning = false;
+
+  // DOM elements
+  const timerDisplay = document.getElementById("timerDisplay");
+  const distanceInput = document.getElementById("workoutDistance");
+  const calorieSpan = document.getElementById("calorieEstimate");
+  const recentWorkoutsDiv = document.getElementById("recentWorkouts");
+  const weeklyWorkoutCountSpan = document.getElementById("weeklyWorkoutCount");
+  const weeklyDurationMinSpan = document.getElementById("weeklyDurationMin");
+  const totalCaloriesSpan = document.getElementById("totalCalories");
+  const habitListDiv = document.getElementById("habitList");
+  const habitSuccessCountSpan = document.getElementById("habitSuccessCount");
+  const habitProgressFill = document.getElementById("habitProgressFill");
+  const streakBox = document.getElementById("streakBox");
+  const targetSessionsInput = document.getElementById("targetSessions");
+  const targetStatusDiv = document.getElementById("targetStatus");
+  const challengeProgressSpan = document.getElementById("challengeProgress");
+  const weeklyScheduleGrid = document.getElementById("weeklyScheduleGrid");
+  const scheduleWorkoutSelect = document.getElementById("scheduleWorkoutSelect");
+  const setScheduleBtn = document.getElementById("setScheduleBtn");
+  const healthTipDiv = document.getElementById("healthTip");
+  const userNameInput = document.getElementById("userName");
+  
+  const days = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
+  
+  function initSchedule() {
+    if (localStorage.getItem("weeklySchedule")) {
+      weeklySchedule = JSON.parse(localStorage.getItem("weeklySchedule"));
+    } else {
+      weeklySchedule = { "Senin": "Lari", "Rabu": "Push Up", "Jumat": "Bersepeda", "Sabtu": "Yoga" };
+    }
+  }
+  
+  function saveAll() {
+    localStorage.setItem("workouts_health", JSON.stringify(workouts));
+    localStorage.setItem("habits_health", JSON.stringify(habits));
+    localStorage.setItem("weeklySchedule", JSON.stringify(weeklySchedule));
+    localStorage.setItem("streak_health", streak);
+    localStorage.setItem("lastWorkoutDate_health", lastWorkoutDate);
+    localStorage.setItem("targetSessions", targetSessionsPerWeek);
+    localStorage.setItem("username_health", userNameInput.value);
+  }
+  
+  function loadAll() {
+    const storedWorkouts = localStorage.getItem("workouts_health");
+    if (storedWorkouts) workouts = JSON.parse(storedWorkouts);
+    const storedHabits = localStorage.getItem("habits_health");
+    if (storedHabits) habits = JSON.parse(storedHabits);
+    initSchedule();
+    const storedStreak = localStorage.getItem("streak_health");
+    if (storedStreak) streak = parseInt(storedStreak);
+    const storedLastDate = localStorage.getItem("lastWorkoutDate_health");
+    if (storedLastDate) lastWorkoutDate = storedLastDate;
+    const storedTarget = localStorage.getItem("targetSessions");
+    if (storedTarget) targetSessionsPerWeek = parseInt(storedTarget);
+    const storedName = localStorage.getItem("username_health");
+    if (storedName) userNameInput.value = storedName;
+    targetSessionsInput.value = targetSessionsPerWeek;
+  }
+
+  function formatTime(sec) {
+    let h = Math.floor(sec / 3600);
+    let m = Math.floor((sec % 3600) / 60);
+    let s = sec % 60;
+    return `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+  }
+  
+  function updateTimerDisplay() { timerDisplay.innerText = formatTime(timerSeconds); }
+  
+  function estimateCalories(type, durationMin, distanceKm = 0) {
+    let base = 0;
+    if (type === "Lari") base = 10 * durationMin + (distanceKm * 50);
+    else if (type === "Push Up") base = 7 * durationMin;
+    else if (type === "Sit Up") base = 6 * durationMin;
+    else if (type === "Bersepeda") base = 8 * durationMin + (distanceKm * 30);
+    else base = 8 * durationMin;
+    return Math.floor(base);
+  }
+  
+  function updateCaloriePreview() {
+    let dist = parseFloat(distanceInput.value) || 0;
+    let durMin = timerSeconds / 60;
+    let cal = estimateCalories(currentWorkoutType, durMin, dist);
+    calorieSpan.innerText = cal;
+  }
+  
+  function renderWorkoutHistory() {
+    if (workouts.length === 0) { recentWorkoutsDiv.innerHTML = "<div class='history-item'>Belum ada workout tersimpan</div>"; 
+      weeklyWorkoutCountSpan.innerText = "0";
+      weeklyDurationMinSpan.innerText = "0";
+      totalCaloriesSpan.innerText = "0";
+      return; 
+    }
+    let recent = [...workouts].reverse().slice(0,5);
+    recentWorkoutsDiv.innerHTML = recent.map(w => `<div class="history-item">🏋️ ${w.type} | ${Math.floor(w.durationSec/60)} menit | ${w.distanceKm? w.distanceKm+'km':'-'} | 🔥${w.calories} kcal | ${w.date}</div>`).join('');
+    
+    const now = new Date();
+    const startOfWeek = new Date(now);
+    startOfWeek.setDate(now.getDate() - now.getDay() + (now.getDay()===0? -6:1));
+    const weekStr = startOfWeek.toISOString().split('T')[0];
+    let weeklyWorkouts = workouts.filter(w => w.date >= weekStr);
+    let weeklySessions = weeklyWorkouts.length;
+    let weeklyMins = weeklyWorkouts.reduce((sum,w)=> sum + Math.floor(w.durationSec/60),0);
+    let totalKcal = workouts.reduce((s,w)=> s + w.calories,0);
+    weeklyWorkoutCountSpan.innerText = weeklySessions;
+    weeklyDurationMinSpan.innerText = weeklyMins;
+    totalCaloriesSpan.innerText = totalKcal;
+    let remaining = targetSessionsPerWeek - weeklySessions;
+    targetStatusDiv.innerText = remaining > 0 ? `⚠️ Butuh ${remaining} sesi lagi minggu ini` : "🎉 Target mingguan tercapai!";
+    
+    let last7Days = new Set();
+    workouts.forEach(w => last7Days.add(w.date));
+    let activeDays = last7Days.size;
+    challengeProgressSpan.innerText = `${activeDays}/7`;
+    updateStreakLogic();
+  }
+  
+  function updateStreakLogic() {
+    if(workouts.length===0) { streak=0; streakBox.innerHTML="🔥 Streak: 0 hari konsisten"; saveAll(); return; }
+    let uniqueDates = [...new Set(workouts.map(w=>w.date))].sort();
+    let currentStreak = 0;
+    let todayStr = new Date().toISOString().split('T')[0];
+    let yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+    let yesterdayStr = yesterday.toISOString().split('T')[0];
+    if(uniqueDates.includes(todayStr) || uniqueDates.includes(yesterdayStr)) {
+      let streakCount=1;
+      let checkDate = new Date();
+      while(true) {
+        let prev = new Date(checkDate);
+        prev.setDate(prev.getDate()-1);
+        let prevStr = prev.toISOString().split('T')[0];
+        if(uniqueDates.includes(prevStr)) { streakCount++; checkDate=prev; }
+        else break;
+      }
+      currentStreak = streakCount;
+    } else currentStreak=0;
+    streak = currentStreak;
+    streakBox.innerHTML = `🔥 Streak: ${streak} hari konsisten`;
+    saveAll();
+  }
+  
+  function renderHabits() {
+    let total = Object.keys(habits).length;
+    let done = Object.values(habits).filter(v=>v===true).length;
+    habitSuccessCountSpan.innerText = done;
+    document.getElementById("totalHabits").innerText = total;
+    let percent = total===0?0:(done/total)*100;
+    habitProgressFill.style.width = `${percent}%`;
+    habitListDiv.innerHTML = Object.entries(habits).map(([name, val]) => `
+      <div class="habit-item">
+        <span>${name}</span>
+        <input type="checkbox" data-habit="${name}" ${val ? 'checked' : ''} style="width:22px; height:22px; cursor:pointer;">
+      </div>
+    `).join('');
+    document.querySelectorAll("[data-habit]").forEach(cb => {
+      cb.addEventListener('change', (e) => {
+        let habitName = cb.getAttribute('data-habit');
+        habits[habitName] = cb.checked;
+        renderHabits();
+        saveAll();
+      });
+    });
+  }
+  
+  function renderWeeklySchedule() {
+    weeklyScheduleGrid.innerHTML = days.map(day => {
+      let workoutPlan = weeklySchedule[day] || "-";
+      return `<div class="schedule-day" data-day="${day}">${day}<br><small>${workoutPlan}</small></div>`;
+    }).join('');
+    let todayName = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"][new Date().getDay()];
+    let planToday = weeklySchedule[todayName] || "Tidak ada jadwal";
+    document.getElementById("scheduleHint").innerHTML = `📌 ${todayName} ini: ${planToday}`;
+  }
+  
+  function saveWorkoutFromTimer() {
+    if(timerSeconds === 0 && (!distanceInput.value || parseFloat(distanceInput.value)===0)) {
+      alert("Lakukan workout terlebih dahulu (durasi > 0 atau jarak > 0)");
+      return;
+    }
+    let durationSec = timerSeconds;
+    let dist = parseFloat(distanceInput.value) || 0;
+    let cal = estimateCalories(currentWorkoutType, durationSec/60, dist);
+    let today = new Date().toISOString().split('T')[0];
+    workouts.push({
+      id: Date.now(),
+      type: currentWorkoutType,
+      durationSec: durationSec,
+      distanceKm: dist,
+      calories: cal,
+      date: today
+    });
+    saveAll();
+    renderWorkoutHistory();
+    timerReset();
+    alert(`✅ Workout ${currentWorkoutType} tersimpan! +${cal} kcal`);
+  }
+  
+  function timerStart() { if (isRunning) return; isRunning = true; timerInterval = setInterval(() => { timerSeconds++; updateTimerDisplay(); updateCaloriePreview(); }, 1000); }
+  function timerPause() { if (timerInterval) clearInterval(timerInterval); isRunning = false; }
+  function timerReset() { timerPause(); timerSeconds = 0; updateTimerDisplay(); updateCaloriePreview(); }
+  
+  function setScheduleForToday() {
+    let todayName = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"][new Date().getDay()];
+    let selectedWorkout = scheduleWorkoutSelect.value;
+    weeklySchedule[todayName] = selectedWorkout;
+    saveAll();
+    renderWeeklySchedule();
+    alert(`Jadwal ${todayName} diatur menjadi ${selectedWorkout}`);
+  }
+  
+  const tips = [
+    "🥤 Minum 2 liter air setiap hari menjaga energi & fokus.",
+    "😴 Tidur 7-8 jam memperbaiki otot pasca olahraga.",
+    "🥗 Perbanyak sayur hijau dan protein tanpa lemak.",
+    "🧘 Stretching 5 menit sebelum workout cegah cedera.",
+    "🏃 Jalan kaki 30 menit sehari kurangi stres.",
+    "⏰ Olahraga pagi tingkatkan metabolisme seharian."
+  ];
+  function refreshTip() { let rand = tips[Math.floor(Math.random()*tips.length)]; healthTipDiv.innerText = rand; }
+  function fakeReminder() { alert("⏰ Pengingat: Waktunya bergerak! Lakukan workout atau cek habit sehatmu."); }
+  
+  function applyDarkMode() {
+    if(localStorage.getItem("darkMode") === "enabled") document.body.classList.add("dark");
+    else document.body.classList.remove("dark");
+  }
+  function toggleDark() {
+    if(document.body.classList.contains("dark")) { document.body.classList.remove("dark"); localStorage.setItem("darkMode", "disabled"); }
+    else { document.body.classList.add("dark"); localStorage.setItem("darkMode", "enabled"); }
+  }
+  
+  function initEvents() {
+    document.getElementById("timerStart").addEventListener("click", timerStart);
+    document.getElementById("timerPause").addEventListener("click", timerPause);
+    document.getElementById("timerReset").addEventListener("click", timerReset);
+    document.getElementById("saveWorkoutBtn").addEventListener("click", saveWorkoutFromTimer);
+    document.getElementById("setTargetBtn").addEventListener("click", () => { targetSessionsPerWeek = parseInt(targetSessionsInput.value); saveAll(); renderWorkoutHistory(); });
+    document.getElementById("refreshTipBtn").addEventListener("click", refreshTip);
+    document.getElementById("fakeReminderBtn").addEventListener("click", fakeReminder);
+    setScheduleBtn.addEventListener("click", setScheduleForToday);
+    userNameInput.addEventListener("change", () => { saveAll(); });
+    document.querySelectorAll(".workout-type").forEach(span => {
+      span.addEventListener("click", () => {
+        document.querySelectorAll(".workout-type").forEach(s => s.classList.remove("active"));
+        span.classList.add("active");
+        currentWorkoutType = span.getAttribute("data-workout");
+        updateCaloriePreview();
+      });
+    });
+    distanceInput.addEventListener("input", updateCaloriePreview);
+  }
+  
+  function init() {
+    loadAll();
+    renderWorkoutHistory();
+    renderHabits();
+    renderWeeklySchedule();
+    updateCaloriePreview();
+    initEvents();
+    applyDarkMode();
+    document.getElementById("darkModeToggle").addEventListener("click", toggleDark);
+    refreshTip();
+  }
+  
+  init();
+</script>
+</body>
+</html>
